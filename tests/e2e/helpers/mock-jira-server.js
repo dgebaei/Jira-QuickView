@@ -875,6 +875,7 @@ function buildIssueResponse(origin, state, options = {}) {
     customfield_10020: 'Sprint',
     customfield_12345: 'Customer Impact',
     customfield_67890: 'Reviewer',
+    customfield_55555: 'Platforms',
   };
   const fields = {
     id: issue.id,
@@ -900,6 +901,7 @@ function buildIssueResponse(origin, state, options = {}) {
     customfield_10020: issue.sprintEntries,
     customfield_12345: issue.customFields.customfield_12345,
     customfield_67890: issue.customFields.customfield_67890,
+    customfield_55555: issue.customFields.customfield_55555,
     timetracking: issue.timetracking,
     watches: {
       watchCount: issue.watchers.length,
@@ -990,6 +992,12 @@ function buildEditmeta(state) {
         operations: ['set'],
         schema: {type: 'user', custom: 'com.atlassian.jira.plugin.system.customfieldtypes:userpicker'},
       },
+      customfield_55555: {
+        name: 'Platforms',
+        operations: ['set'],
+        schema: {type: 'array', items: 'option', custom: 'com.atlassian.jira.plugin.system.customfieldtypes:multiselect'},
+        allowedValues: [{id: '501', value: 'Web'}, {id: '502', value: 'Mobile'}, {id: '503', value: 'Desktop'}],
+      },
     },
   };
 
@@ -1034,6 +1042,15 @@ async function createMockJiraServer() {
     });
     Object.assign(state, next);
     if (state.scenario === 'shortcut-planning') state.issue.sprintEntries = [];
+    if (state.scenario === 'multiple-values') {
+      state.issue.versions = [{id: '301', name: '2026.03'}, {id: '302', name: '2026.05'}];
+      state.issue.fixVersions = [{id: '401', name: '2026.04'}, {id: '402', name: '2026.04.1'}];
+      state.issue.sprintEntries = [
+        {id: 42, name: 'Sprint 42', state: 'active', boardId: 77},
+        {id: 44, name: 'Sprint 44', state: 'active', boardId: 78},
+      ];
+      state.issue.customFields.customfield_55555 = [{id: '501', value: 'Web'}, {id: '502', value: 'Mobile'}];
+    }
     if (state.scenario === 'shortcut-resolution') {
       const done = state.transitions.find(transition => transition.to.statusCategory.key === 'done');
       done.fields = {
@@ -1292,6 +1309,7 @@ async function createMockJiraServer() {
         {id: 'customfield_10020', name: 'Sprint', schema: {custom: 'com.pyxis.greenhopper.jira:gh-sprint', type: 'array'}},
         {id: 'customfield_12345', name: 'Customer Impact'},
         {id: 'customfield_67890', name: 'Reviewer', schema: {type: 'user', custom: 'com.atlassian.jira.plugin.system.customfieldtypes:userpicker'}},
+        {id: 'customfield_55555', name: 'Platforms', schema: {type: 'array', items: 'option', custom: 'com.atlassian.jira.plugin.system.customfieldtypes:multiselect'}},
       ];
       if (scenarioIn('epic-link-children')) {
         fields.push({

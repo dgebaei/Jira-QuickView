@@ -393,7 +393,7 @@ function customFieldPresentation(issue, fieldId, fieldName, support, editable) {
   const values = (Array.isArray(rawValue) ? rawValue : [rawValue])
     .filter(value => value !== undefined && value !== null && value !== '');
   const labels = values.map(customFieldPrimitive).filter(Boolean);
-  const jqlValues = values.map(value => {
+  const jqlValueOf = value => {
     if (support?.valueKind === 'tempo-account') return String(value?.id || value || '').trim();
     if (support?.valueKind === 'user') {
       return String(value?.accountId || value?.key || value?.name || value?.displayName || '').trim();
@@ -401,7 +401,13 @@ function customFieldPresentation(issue, fieldId, fieldName, support, editable) {
     if (support?.valueKind === 'primitive') return encodeJqlValue(value);
     const comparable = value?.value || value?.name || value?.displayName || value?.key || value?.id;
     return comparable ? encodeJqlValue(comparable) : '';
-  }).filter(Boolean);
+  };
+  const jqlValues = values.map(jqlValueOf).filter(Boolean);
+  // Each value paired with its own filter, so a chip naming several can link each one.
+  const valueFilters = values
+    .map(value => ({text: customFieldPrimitive(value), jqlValue: jqlValueOf(value)}))
+    .filter(entry => entry.text && entry.jqlValue)
+    .map(entry => ({text: entry.text, jqlClause: `${fieldName} = ${entry.jqlValue}`}));
   const jqlClause = !jqlValues.length
     ? ''
     : jqlValues.length === 1
@@ -413,6 +419,8 @@ function customFieldPresentation(issue, fieldId, fieldName, support, editable) {
     fieldId,
     jqlClause,
     linkLabel: labels.join(', '),
+    fieldName,
+    valueFilters,
     supported: !!support,
     text: `${fieldName}: ${labels.join(', ') || '--'}`,
     visibleWhenEmpty: editable || support?.valueKind === 'user',

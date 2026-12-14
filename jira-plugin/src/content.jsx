@@ -2088,7 +2088,16 @@ async function mainAsyncLocal() {
       }).catch(() => null);
       const field = fieldOutcome?.field;
       if (field?.supported && (hasDisplayValue || field.visibleWhenEmpty)) {
-        let baseChip = buildFilterChip(field.text, field.jqlClause, {linkLabel: field.linkLabel});
+        let baseChip = (field.valueFilters || []).length > 1
+          ? buildValueListChip({
+              label: fieldName,
+              items: field.valueFilters,
+              projectKey: '',
+              anyClause: field.jqlClause,
+              anyAction: 'View issues with any listed value',
+              oneAction: 'View issues with this value'
+            })
+          : buildFilterChip(field.text, field.jqlClause, {linkLabel: field.linkLabel});
         // A single user reads as avatar plus "Patrik B."; the tooltip keeps the full name.
         if (rawValue && typeof rawValue === 'object' && !Array.isArray(rawValue) && rawValue.displayName &&
           (rawValue.accountId || rawValue.key || rawValue.name)) {
@@ -2292,32 +2301,48 @@ async function mainAsyncLocal() {
     };
   }
 
-  function buildLabelsChip(labels, projectKey) {
-    const normalizedLabels = Array.isArray(labels)
-      ? labels.map(label => String(label || '').trim()).filter(Boolean)
-      : [];
-    const dedupedLabels = normalizedLabels.filter((label, index, array) => array.indexOf(label) === index);
-    const headerJql = dedupedLabels.length
-      ? scopeJqlToProject(projectKey, `labels in (${dedupedLabels.map(encodeJqlValue).join(', ')})`)
-      : '';
+  // A chip naming several values links each one to its own filter; the field
+  // label (or icon) links to the issues having any of them.
+  // items: [{text, jqlClause}]; anyClause: the clause matching any listed value.
+  function buildValueListChip({label, items, projectKey, anyClause, anyAction, oneAction, headerIconUrl = ''}) {
+    const seen = new Set();
+    const entries = (Array.isArray(items) ? items : [])
+      .map(item => ({text: String(item?.text || '').trim(), jqlClause: item?.jqlClause || ''}))
+      .filter(item => item.text && !seen.has(item.text) && seen.add(item.text));
+    const listText = entries.map(item => item.text).join(', ');
+    const headerJql = entries.length && anyClause ? scopeJqlToProject(projectKey, anyClause) : '';
 
     return {
-      text: `Labels: ${dedupedLabels.join(', ') || '--'}`,
-      chipTitle: dedupedLabels.length ? `Labels: ${dedupedLabels.join(', ')}` : 'Labels: --',
-      isLabelsComposite: true,
-      labelsView: {
-        headerText: 'Labels',
+      text: `${label}: ${listText || '--'}`,
+      chipTitle: `${label}: ${listText || '--'}`,
+      isValueListChip: true,
+      valueListView: {
+        headerText: label,
+        headerIconUrl,
         headerLinkUrl: headerJql ? buildJqlUrl(headerJql) : '',
-        headerLinkTitle: headerJql ? buildLinkHoverTitle('View issues with any listed label', dedupedLabels.join(', ')) : '',
-        hasLabels: dedupedLabels.length > 0,
-        labels: dedupedLabels.map((label, index) => ({
-          text: label,
-          linkUrl: buildJqlUrl(scopeJqlToProject(projectKey, `labels = ${encodeJqlValue(label)}`)),
-          linkTitle: buildLinkHoverTitle('View issues with this label', label),
-          showSeparator: index < dedupedLabels.length - 1
+        headerLinkTitle: headerJql ? buildLinkHoverTitle(anyAction, listText) : '',
+        hasValues: entries.length > 0,
+        values: entries.map((item, index) => ({
+          text: item.text,
+          linkUrl: item.jqlClause ? buildJqlUrl(scopeJqlToProject(projectKey, item.jqlClause)) : '',
+          linkTitle: item.jqlClause ? buildLinkHoverTitle(oneAction, item.text) : '',
+          showSeparator: index < entries.length - 1
         }))
       }
     };
+  }
+
+  function buildLabelsChip(labels, projectKey) {
+    const values = (Array.isArray(labels) ? labels : []).map(label => String(label || '').trim()).filter(Boolean);
+    const unique = values.filter((value, index) => values.indexOf(value) === index);
+    return buildValueListChip({
+      label: 'Labels',
+      items: unique.map(value => ({text: value, jqlClause: `labels = ${encodeJqlValue(value)}`})),
+      projectKey,
+      anyClause: unique.length ? `labels in (${unique.map(encodeJqlValue).join(', ')})` : '',
+      anyAction: 'View issues with any listed label',
+      oneAction: 'View issues with this label'
+    });
   }
 
   function areSameJiraUser(left, right) {
@@ -2661,6 +2686,7 @@ async function mainAsyncLocal() {
     buildEditableFieldChip,
     buildFilterChip,
     buildLabelsChip,
+    buildValueListChip,
     buildLinkHoverTitle,
     buildTimeTrackingSectionPresentation,
     comments: commentLifecycle,
