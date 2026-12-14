@@ -2336,3 +2336,42 @@ test('a Jira Server thumbnail image in a comment previews the full attachment, n
   await expect.poll(() => popup.previewImage.evaluate(image => image.naturalWidth)).toBe(2560);
   await page.close();
 });
+
+test('links each value of a multi-value chip to its own filter @mock-only', async ({extensionApp, optionsPage, servers}) => {
+  const target = requireJiraTestTarget(test, servers, {requireAuth: process.env.MOCK === 'false'});
+  test.skip(target.mode !== 'mock', 'Uses a mock scenario with two values per field.');
+  await servers.jira.setScenario('multiple-values');
+  await configureExtension(optionsPage, baseConfig(servers, target, {
+    customFields: [{fieldId: 'customfield_12345', row: 2}, {fieldId: 'customfield_55555', row: 3}],
+  }));
+
+  const {page} = await openPopup(extensionApp, servers, target);
+  const fixChip = page.locator('._JX_field_chip').filter({hasText: 'Fix version'});
+  const fixLinks = fixChip.locator('a._JX_field_chip_inline_link');
+  await expect(fixLinks).toHaveText(['Fix version:', '2026.04', '2026.04.1']);
+  await expect(fixLinks.nth(0)).toHaveAttribute('href', /fixVersion%20in%20\(%222026\.04%22%2C%20%222026\.04\.1%22\)/);
+  await expect(fixLinks.nth(1)).toHaveAttribute('href', /fixVersion%20%3D%20%222026\.04%22$/);
+  await expect(fixLinks.nth(2)).toHaveAttribute('href', /fixVersion%20%3D%20%222026\.04\.1%22$/);
+  await expect(fixLinks.nth(2)).toHaveAttribute('title', /2026\.04\.1/);
+
+  const affectsChip = page.locator('._JX_field_chip').filter({hasText: 'Affects'});
+  const affectsLinks = affectsChip.locator('a._JX_field_chip_inline_link');
+  await expect(affectsLinks).toHaveText(['Affects:', '2026.03', '2026.05']);
+  await expect(affectsLinks.nth(2)).toHaveAttribute('href', /affectedVersion%20%3D%20%222026\.05%22$/);
+  await expect(page.locator('._JX_field_chip_edit[data-field-key="fixVersions"]')).toHaveCount(1);
+
+  // The sprint icon links to every listed sprint; each name links to its own.
+  const sprintLinks = page.getByTestId('jira-popup-field-sprint').locator('a._JX_field_chip_inline_link');
+  await expect(sprintLinks).toHaveText(['Sprint', 'Sprint 42 (active)', 'Sprint 44 (active)']);
+  await expect(sprintLinks.nth(0)).toHaveAttribute('href', /sprint%20%3D%2042%20OR%20sprint%20%3D%2044/);
+  await expect(sprintLinks.nth(2)).toHaveAttribute('href', /sprint%20%3D%2044$/);
+
+  const platformLinks = page.locator('._JX_field_chip').filter({hasText: 'Platforms'}).locator('a._JX_field_chip_inline_link');
+  await expect(platformLinks).toHaveText(['Platforms:', 'Web', 'Mobile']);
+  await expect(platformLinks.nth(0)).toHaveAttribute('href', /Platforms%20in%20\(%22Web%22%2C%20%22Mobile%22\)/);
+  await expect(platformLinks.nth(2)).toHaveAttribute('href', /Platforms%20%3D%20%22Mobile%22$/);
+  if (betaScreenshotDir) {
+    await page.locator('._JX_container').screenshot({path: path.join(betaScreenshotDir, 'popup-multi-value-chips.png')});
+  }
+  await page.close();
+});

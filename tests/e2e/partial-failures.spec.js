@@ -100,7 +100,7 @@ test('falls back to a non-editable labels chip when label suggestions are unavai
 
   const {page} = await openPopup(extensionApp, servers, target);
   await expect(page.locator('._JX_field_chip_edit[data-field-key="labels"]')).toHaveCount(0);
-  const labelsChip = page.locator('._JX_labels_chip_content');
+  const labelsChip = page.locator('._JX_value_list_chip_content');
   await expect(labelsChip).toContainText('Labels');
   await page.close();
 });

@@ -23,6 +23,7 @@ export function createPopupProjectView(options) {
   const buildEditableFieldChip = options?.buildEditableFieldChip;
   const buildFilterChip = options?.buildFilterChip;
   const buildLabelsChip = options?.buildLabelsChip;
+  const buildValueListChip = options?.buildValueListChip;
   const buildLinkHoverTitle = options?.buildLinkHoverTitle;
   const buildTimeTrackingSectionPresentation = options?.buildTimeTrackingSectionPresentation;
   const people = options?.people;
@@ -501,8 +502,26 @@ export function createPopupProjectView(options) {
     const layoutRow2 = tooltipLayout?.row2 || ['epicParent', 'sprint', 'affects', 'fixVersions'];
     const layoutRow3 = tooltipLayout?.row3 || ['environment', 'labels'];
 
-    const singleAffectsVersion = affectsVersions.length === 1 ? affectsVersions[0]?.name : '';
-    const singleFixVersion = fixVersions.length === 1 ? fixVersions[0]?.name : '';
+    // One version keeps the whole chip as its link; several get a link each.
+    const buildVersionsChip = (label, jqlField, versions) => {
+      const names = (versions || []).map(version => version?.name).filter(Boolean);
+      if (names.length > 1) {
+        const unique = names.filter((name, index) => names.indexOf(name) === index);
+        return buildValueListChip({
+          label,
+          items: unique.map(name => ({text: name, jqlClause: `${jqlField} = ${encodeJqlValue(name)}`})),
+          projectKey,
+          anyClause: `${jqlField} in (${unique.map(encodeJqlValue).join(', ')})`,
+          anyAction: 'View issues with any listed version',
+          oneAction: 'View issues with this version'
+        });
+      }
+      return buildFilterChip(
+        `${label}: ${names[0] || '--'}`,
+        names[0] ? scopeJqlToProject(projectKey, `${jqlField} = ${encodeJqlValue(names[0])}`) : '',
+        {linkLabel: names[0] || ''}
+      );
+    };
     const visibleSprints = getVisibleSprintsForDisplay(sprints);
     const sprintClauses = visibleSprints
       .map(sprint => sprint?.id
@@ -572,7 +591,19 @@ export function createPopupProjectView(options) {
           // The icon stands in for the "Sprint:" label and a dot for "(ACTIVE)".
           const sprintText = formatSprintText(sprints);
           const sprintState = visibleSprints.length === 1 ? String(visibleSprints[0]?.state || '').toLowerCase() : '';
-          const chip = withValueTitle(buildFilterChip(
+          // Several sprints link one each; the icon links to all of them.
+          const chip = visibleSprints.length > 1 ? buildValueListChip({
+            label: 'Sprint',
+            headerIconUrl: SPRINT_ICON_URL,
+            items: visibleSprints.map(sprint => ({
+              text: sprint.state ? `${sprint.name} (${String(sprint.state).toLowerCase()})` : sprint.name,
+              jqlClause: sprint?.id ? `sprint = ${sprint.id}` : (sprint?.name ? `sprint = ${encodeJqlValue(sprint.name)}` : '')
+            })),
+            projectKey,
+            anyClause: `(${sprintClauses.join(' OR ')})`,
+            anyAction: 'View issues in any listed sprint',
+            oneAction: 'View issues in this sprint'
+          }) : withValueTitle(buildFilterChip(
             sprintText || '--',
             sprintJql,
             {
@@ -587,20 +618,12 @@ export function createPopupProjectView(options) {
           });
         }
         case 'affects':
-          return buildEditableFieldChip('versions', buildFilterChip(
-            `Affects: ${formatFixVersionText(affectsVersions) || '--'}`,
-            singleAffectsVersion ? `${scopeJqlToProject(projectKey, `affectedVersion = ${encodeJqlValue(singleAffectsVersion)}`)}` : '',
-            {linkLabel: singleAffectsVersion}
-          ), state, {
+          return buildEditableFieldChip('versions', buildVersionsChip('Affects', 'affectedVersion', affectsVersions), state, {
             canEdit: !!affectsCapability?.editable,
             isRightAligned: true
           });
         case 'fixVersions':
-          return buildEditableFieldChip('fixVersions', buildFilterChip(
-            `Fix version: ${formatFixVersionText(fixVersions) || '--'}`,
-            singleFixVersion ? `${scopeJqlToProject(projectKey, `fixVersion = ${encodeJqlValue(singleFixVersion)}`)}` : '',
-            {linkLabel: singleFixVersion}
-          ), state, {
+          return buildEditableFieldChip('fixVersions', buildVersionsChip('Fix version', 'fixVersion', fixVersions), state, {
             canEdit: !!fixVersionsCapability?.editable,
             isRightAligned: true
           });

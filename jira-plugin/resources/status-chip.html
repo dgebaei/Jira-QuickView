@@ -1,26 +1,31 @@
 {{! One field chip, shared by every status row so any field works in any row. }}
 {{#isEditable}}
 <div class="_JX_field_chip _JX_field_chip_editable_group{{#chipIconOnly}} _JX_field_chip_icon_only{{/chipIconOnly}}{{#isEditing}} is-editing{{/isEditing}}">
-    {{#isLabelsComposite}}
-    <span class="_JX_field_chip_content _JX_labels_chip_content">
-        {{#labelsView.headerLinkUrl}}<a class="_JX_field_chip_inline_link _JX_labels_chip_link _JX_field_chip_label" target="_blank" rel="noopener noreferrer" href="{{labelsView.headerLinkUrl}}" title="{{labelsView.headerLinkTitle}}">{{labelsView.headerText}}</a>{{/labelsView.headerLinkUrl}}
-        {{^labelsView.headerLinkUrl}}<span class="_JX_field_chip_label">{{labelsView.headerText}}</span>{{/labelsView.headerLinkUrl}}
-        <span class="_JX_field_chip_label">: </span>
-        {{#labelsView.hasLabels}}
-        {{#labelsView.labels}}
-        <a class="_JX_field_chip_inline_link _JX_labels_chip_link" target="_blank" rel="noopener noreferrer" href="{{linkUrl}}" title="{{linkTitle}}">{{text}}</a>{{#showSeparator}}<span>, </span>{{/showSeparator}}
-        {{/labelsView.labels}}
-        {{/labelsView.hasLabels}}
-        {{^labelsView.hasLabels}}<span>--</span>{{/labelsView.hasLabels}}
+    {{#isValueListChip}}
+    <span class="_JX_field_chip_content _JX_value_list_chip_content" data-testid="jira-popup-field-{{fieldKey}}">
+        {{#valueListView.headerIconUrl}}
+        {{#valueListView.headerLinkUrl}}<a class="_JX_field_chip_inline_link _JX_value_list_chip_link" target="_blank" rel="noopener noreferrer" href="{{valueListView.headerLinkUrl}}" title="{{valueListView.headerLinkTitle}}"><img class="_JX_status_icon" src="{{valueListView.headerIconUrl}}" alt=""><span class="_JX_visually_hidden">{{valueListView.headerText}}</span></a>{{/valueListView.headerLinkUrl}}
+        {{^valueListView.headerLinkUrl}}<img class="_JX_status_icon" src="{{valueListView.headerIconUrl}}" alt=""><span class="_JX_visually_hidden">{{valueListView.headerText}}</span>{{/valueListView.headerLinkUrl}}
+        {{/valueListView.headerIconUrl}}
+        {{^valueListView.headerIconUrl}}
+        {{#valueListView.headerLinkUrl}}<a class="_JX_field_chip_inline_link _JX_value_list_chip_link _JX_field_chip_label" target="_blank" rel="noopener noreferrer" href="{{valueListView.headerLinkUrl}}" title="{{valueListView.headerLinkTitle}}">{{valueListView.headerText}}:</a>{{/valueListView.headerLinkUrl}}
+        {{^valueListView.headerLinkUrl}}<span class="_JX_field_chip_label">{{valueListView.headerText}}:</span>{{/valueListView.headerLinkUrl}}
+        {{/valueListView.headerIconUrl}}
+        {{#valueListView.hasValues}}
+        {{#valueListView.values}}
+        {{#linkUrl}}<a class="_JX_field_chip_inline_link _JX_value_list_chip_link" target="_blank" rel="noopener noreferrer" href="{{linkUrl}}" title="{{linkTitle}}">{{text}}</a>{{/linkUrl}}{{^linkUrl}}<span>{{text}}</span>{{/linkUrl}}{{#showSeparator}}<span>, </span>{{/showSeparator}}
+        {{/valueListView.values}}
+        {{/valueListView.hasValues}}
+        {{^valueListView.hasValues}}<span>--</span>{{/valueListView.hasValues}}
     </span>
-    {{/isLabelsComposite}}
-    {{^isLabelsComposite}}
+    {{/isValueListChip}}
+    {{^isValueListChip}}
     {{#linkUrl}}
     {{^isEditing}}<a class="_JX_field_chip_link _JX_field_chip_content{{#truncateText}} _JX_field_chip_truncate{{/truncateText}}" data-testid="jira-popup-field-{{fieldKey}}" target="_blank" rel="noopener noreferrer" href="{{linkUrl}}"{{#renderLinkTitle}} title="{{renderLinkTitle}}"{{/renderLinkTitle}}>{{#iconUrl}}<img class="_JX_status_icon" src="{{iconUrl}}" alt="">{{/iconUrl}}{{#chipIconOnly}}<span class="_JX_visually_hidden">{{textLabel}} {{textValue}}</span>{{/chipIconOnly}}{{^chipIconOnly}}{{#textLabel}}<span class="_JX_field_chip_label">{{textLabel}}</span> {{/textLabel}}{{#chipAvatar}}{{#avatarSrc}}<img class="_JX_chip_avatar" src="{{avatarSrc}}" alt="">{{/avatarSrc}}{{^avatarSrc}}<span class="_JX_chip_avatar _JX_chip_avatar_placeholder" aria-hidden="true">{{avatarInitials}}</span>{{/avatarSrc}}{{/chipAvatar}}{{textValue}}{{#chipState}}<span class="_JX_chip_state _JX_chip_state_{{stateKey}}" title="{{stateLabel}}"></span>{{/chipState}}{{/chipIconOnly}}</a>{{/isEditing}}
     {{#isEditing}}<span class="_JX_field_chip_content{{#truncateText}} _JX_field_chip_truncate{{/truncateText}}" data-testid="jira-popup-field-{{fieldKey}}"{{#renderContentTitle}} title="{{renderContentTitle}}"{{/renderContentTitle}}>{{#iconUrl}}<img class="_JX_status_icon" src="{{iconUrl}}" alt="">{{/iconUrl}}{{#chipIconOnly}}<span class="_JX_visually_hidden">{{textLabel}} {{textValue}}</span>{{/chipIconOnly}}{{^chipIconOnly}}{{#textLabel}}<span class="_JX_field_chip_label">{{textLabel}}</span> {{/textLabel}}{{#chipAvatar}}{{#avatarSrc}}<img class="_JX_chip_avatar" src="{{avatarSrc}}" alt="">{{/avatarSrc}}{{^avatarSrc}}<span class="_JX_chip_avatar _JX_chip_avatar_placeholder" aria-hidden="true">{{avatarInitials}}</span>{{/avatarSrc}}{{/chipAvatar}}{{textValue}}{{#chipState}}<span class="_JX_chip_state _JX_chip_state_{{stateKey}}" title="{{stateLabel}}"></span>{{/chipState}}{{/chipIconOnly}}</span>{{/isEditing}}
     {{/linkUrl}}
     {{^linkUrl}}<span class="_JX_field_chip_content{{#truncateText}} _JX_field_chip_truncate{{/truncateText}}" data-testid="jira-popup-field-{{fieldKey}}"{{#renderContentTitle}} title="{{renderContentTitle}}"{{/renderContentTitle}}>{{#iconUrl}}<img class="_JX_status_icon" src="{{iconUrl}}" alt="">{{/iconUrl}}{{#chipIconOnly}}<span class="_JX_visually_hidden">{{textLabel}} {{textValue}}</span>{{/chipIconOnly}}{{^chipIconOnly}}{{#textLabel}}<span class="_JX_field_chip_label">{{textLabel}}</span> {{/textLabel}}{{#chipAvatar}}{{#avatarSrc}}<img class="_JX_chip_avatar" src="{{avatarSrc}}" alt="">{{/avatarSrc}}{{^avatarSrc}}<span class="_JX_chip_avatar _JX_chip_avatar_placeholder" aria-hidden="true">{{avatarInitials}}</span>{{/avatarSrc}}{{/chipAvatar}}{{textValue}}{{#chipState}}<span class="_JX_chip_state _JX_chip_state_{{stateKey}}" title="{{stateLabel}}"></span>{{/chipState}}{{/chipIconOnly}}</span>{{/linkUrl}}
-    {{/isLabelsComposite}}
+    {{/isValueListChip}}
     {{^hideInlineEditButton}}
     <button class="_JX_field_chip_edit" data-testid="jira-popup-edit-button-{{fieldKey}}" type="button" data-field-key="{{fieldKey}}" title="{{editTitle}}" aria-label="{{editTitle}}">
         {{^isEditing}}<svg width="14" height="14" viewBox="0 0 24 24" focusable="false" role="presentation"><path fill="currentColor" d="M3 17.25V21h3.75l11-11.03-3.75-3.75L3 17.25zm17.71-10.04a.996.996 0 0 0 0-1.41L18.2 3.29a.996.996 0 1 0-1.41 1.41l2.51 2.51a.996.996 0 0 0 1.41 0z"></path></svg>{{/isEditing}}
@@ -80,23 +85,28 @@
 </div>
 {{/isEditable}}
 {{^isEditable}}
-{{#isLabelsComposite}}
+{{#isValueListChip}}
 <span class="_JX_field_chip"{{#renderContentTitle}} title="{{renderContentTitle}}"{{/renderContentTitle}}>
-    <span class="_JX_field_chip_content _JX_labels_chip_content">
-        {{#labelsView.headerLinkUrl}}<a class="_JX_field_chip_inline_link _JX_labels_chip_link _JX_field_chip_label" target="_blank" rel="noopener noreferrer" href="{{labelsView.headerLinkUrl}}" title="{{labelsView.headerLinkTitle}}">{{labelsView.headerText}}</a>{{/labelsView.headerLinkUrl}}
-        {{^labelsView.headerLinkUrl}}<span class="_JX_field_chip_label">{{labelsView.headerText}}</span>{{/labelsView.headerLinkUrl}}
-        <span class="_JX_field_chip_label">: </span>
-        {{#labelsView.hasLabels}}
-        {{#labelsView.labels}}
-        <a class="_JX_field_chip_inline_link _JX_labels_chip_link" target="_blank" rel="noopener noreferrer" href="{{linkUrl}}" title="{{linkTitle}}">{{text}}</a>{{#showSeparator}}<span>, </span>{{/showSeparator}}
-        {{/labelsView.labels}}
-        {{/labelsView.hasLabels}}
-        {{^labelsView.hasLabels}}<span>--</span>{{/labelsView.hasLabels}}
+    <span class="_JX_field_chip_content _JX_value_list_chip_content">
+        {{#valueListView.headerIconUrl}}
+        {{#valueListView.headerLinkUrl}}<a class="_JX_field_chip_inline_link _JX_value_list_chip_link" target="_blank" rel="noopener noreferrer" href="{{valueListView.headerLinkUrl}}" title="{{valueListView.headerLinkTitle}}"><img class="_JX_status_icon" src="{{valueListView.headerIconUrl}}" alt=""><span class="_JX_visually_hidden">{{valueListView.headerText}}</span></a>{{/valueListView.headerLinkUrl}}
+        {{^valueListView.headerLinkUrl}}<img class="_JX_status_icon" src="{{valueListView.headerIconUrl}}" alt=""><span class="_JX_visually_hidden">{{valueListView.headerText}}</span>{{/valueListView.headerLinkUrl}}
+        {{/valueListView.headerIconUrl}}
+        {{^valueListView.headerIconUrl}}
+        {{#valueListView.headerLinkUrl}}<a class="_JX_field_chip_inline_link _JX_value_list_chip_link _JX_field_chip_label" target="_blank" rel="noopener noreferrer" href="{{valueListView.headerLinkUrl}}" title="{{valueListView.headerLinkTitle}}">{{valueListView.headerText}}:</a>{{/valueListView.headerLinkUrl}}
+        {{^valueListView.headerLinkUrl}}<span class="_JX_field_chip_label">{{valueListView.headerText}}:</span>{{/valueListView.headerLinkUrl}}
+        {{/valueListView.headerIconUrl}}
+        {{#valueListView.hasValues}}
+        {{#valueListView.values}}
+        {{#linkUrl}}<a class="_JX_field_chip_inline_link _JX_value_list_chip_link" target="_blank" rel="noopener noreferrer" href="{{linkUrl}}" title="{{linkTitle}}">{{text}}</a>{{/linkUrl}}{{^linkUrl}}<span>{{text}}</span>{{/linkUrl}}{{#showSeparator}}<span>, </span>{{/showSeparator}}
+        {{/valueListView.values}}
+        {{/valueListView.hasValues}}
+        {{^valueListView.hasValues}}<span>--</span>{{/valueListView.hasValues}}
     </span>
 </span>
-{{/isLabelsComposite}}
-{{^isLabelsComposite}}
+{{/isValueListChip}}
+{{^isValueListChip}}
 {{#linkUrl}}<a class="_JX_field_chip _JX_field_chip_link{{#chipIconOnly}} _JX_field_chip_icon_only{{/chipIconOnly}}{{#truncateText}} _JX_field_chip_truncate{{/truncateText}}" target="_blank" rel="noopener noreferrer" href="{{linkUrl}}"{{#renderLinkTitle}} title="{{renderLinkTitle}}"{{/renderLinkTitle}}>{{#iconUrl}}<img class="_JX_status_icon" src="{{iconUrl}}" alt="">{{/iconUrl}}{{#chipIconOnly}}<span class="_JX_visually_hidden">{{textLabel}} {{textValue}}</span>{{/chipIconOnly}}{{^chipIconOnly}}{{#textLabel}}<span class="_JX_field_chip_label">{{textLabel}}</span> {{/textLabel}}{{#chipAvatar}}{{#avatarSrc}}<img class="_JX_chip_avatar" src="{{avatarSrc}}" alt="">{{/avatarSrc}}{{^avatarSrc}}<span class="_JX_chip_avatar _JX_chip_avatar_placeholder" aria-hidden="true">{{avatarInitials}}</span>{{/avatarSrc}}{{/chipAvatar}}{{textValue}}{{#chipState}}<span class="_JX_chip_state _JX_chip_state_{{stateKey}}" title="{{stateLabel}}"></span>{{/chipState}}{{/chipIconOnly}}</a>{{/linkUrl}}
 {{^linkUrl}}<span class="_JX_field_chip{{#chipIconOnly}} _JX_field_chip_icon_only{{/chipIconOnly}}{{#truncateText}} _JX_field_chip_truncate{{/truncateText}}"{{#renderContentTitle}} title="{{renderContentTitle}}"{{/renderContentTitle}}>{{#iconUrl}}<img class="_JX_status_icon" src="{{iconUrl}}" alt="">{{/iconUrl}}{{#chipIconOnly}}<span class="_JX_visually_hidden">{{textLabel}} {{textValue}}</span>{{/chipIconOnly}}{{^chipIconOnly}}{{#textLabel}}<span class="_JX_field_chip_label">{{textLabel}}</span> {{/textLabel}}{{#chipAvatar}}{{#avatarSrc}}<img class="_JX_chip_avatar" src="{{avatarSrc}}" alt="">{{/avatarSrc}}{{^avatarSrc}}<span class="_JX_chip_avatar _JX_chip_avatar_placeholder" aria-hidden="true">{{avatarInitials}}</span>{{/avatarSrc}}{{/chipAvatar}}{{textValue}}{{#chipState}}<span class="_JX_chip_state _JX_chip_state_{{stateKey}}" title="{{stateLabel}}"></span>{{/chipState}}{{/chipIconOnly}}</span>{{/linkUrl}}
-{{/isLabelsComposite}}
+{{/isValueListChip}}
 {{/isEditable}}
