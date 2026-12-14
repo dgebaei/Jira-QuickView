@@ -154,6 +154,10 @@
 
 <p>Jira QuickView lets you work with Jira issues directly from the web pages where issue keys appear. Instead of opening Jira in a separate tab for every notification, pull request, document, or checklist, you can open QuickView from an issue link—or optionally hover a recognized key—to inspect, update, comment on, and triage the issue.</p>
 <p>The screenshots in this guide are examples. Your popup can look different depending on your Jira project, your permissions, your workflow, and the layout you choose in the Options page.</p>
+<h3 id="whats-new-in-306">What's new in 3.0.6</h3>
+<ul>
+<li>When a chip holds several values, each value links to its own Jira filter and the field name links to issues with any of them. This covers Fix Version, Affects Version, several sprints (the sprint icon links to all of them), labels, and multi-value custom fields such as multi-selects. See <a href="#55-row-2-epic-parent-sprint-affects-version-and-fix-version">5.5 Row 2</a>.</li>
+</ul>
 <h3 id="whats-new-in-305">What's new in 3.0.5</h3>
 <ul>
 <li>After you save a new comment with <strong>Save</strong> or <code>Ctrl+Enter</code>, focus returns to QuickView, so the next number shortcut works without clicking the popup first. See <a href="#53-keyboard-shortcuts">5.3 Keyboard Shortcuts</a>.</li>
@@ -787,7 +791,7 @@
 <ul>
 <li>Parent editing depends on the hierarchy model Jira exposes for the issue.</li>
 <li>Sprint values can come from Jira Agile fields that vary by company and project.</li>
-<li>Version chips are most linkable when there is exactly one version.</li>
+<li>A chip with several versions or sprints links each value to its own filter; the field name (for sprints, the icon) links to issues with any of them.</li>
 <li>Clicking a value in a picker, or pressing <code>Enter</code> on the highlighted one, saves it and closes the picker. In multi-value pickers, <code>Shift+click</code> (or <code>Ctrl</code>/<code>⌘+click</code>) and <code>Shift+Enter</code> add or remove a value and keep the picker open; those changes, and values removed with their <strong>×</strong>, save with <strong>Save</strong>, <code>Ctrl+Enter</code> or <code>⌘+Enter</code>, or when you click elsewhere in QuickView or outside it. <code>Escape</code> cancels.</li>
 <li>Fix Version and Affects Version choices list unreleased versions first, followed by the five most recent released versions.</li>
 <li>These fields can be moved to other rows in the layout editor if your team wants a different visual priority.</li>
@@ -805,6 +809,7 @@
 <li>Environment can be edited only when Jira says it is editable with the <code>set</code> operation.</li>
 <li>Labels can be edited only when Jira allows label updates and label suggestions are supported.</li>
 <li>Custom fields may show read-only values if their type is unsupported or Jira does not allow editing.</li>
+<li>Labels and multi-value custom fields link each value to its own filter, and the field name to issues with any listed value.</li>
 </ul>
 <h3 id="57-description-block">5.7 Description Block</h3>
 <p><img src="screenshots/marketing-hidpi-light/popup-description-editor.png" alt="Description editor" /></p>
