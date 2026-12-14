@@ -27,6 +27,10 @@ Open a Jira notification email in Gmail or Outlook, click the issue link, and tr
 - Number shortcuts for assignment, sprint planning, resolve/close, status, comments, and copying, with a shortcut list under the keyboard button
 - Copy rich issue links beside Jira references in Jira and on allowed pages
 
+## What's new in 3.0.6
+
+- When a chip holds several values (fix versions, affects versions, sprints, labels, multi-value custom fields), each value links to its own Jira filter, and the field name links to issues with any of them.
+
 ## What's new in 3.0.5
 
 - After you save a new comment, focus stays in QuickView, so the number shortcuts work right away.

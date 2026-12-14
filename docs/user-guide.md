@@ -12,6 +12,10 @@ Jira QuickView lets you work with Jira issues directly from the web pages where 
 
 The screenshots in this guide are examples. Your popup can look different depending on your Jira project, your permissions, your workflow, and the layout you choose in the Options page.
 
+### What's new in 3.0.6
+
+- When a chip holds several values, each value links to its own Jira filter and the field name links to issues with any of them. This covers Fix Version, Affects Version, several sprints (the sprint icon links to all of them), labels, and multi-value custom fields such as multi-selects. See [5.5 Row 2](#55-row-2-epic-parent-sprint-affects-version-and-fix-version).
+
 ### What's new in 3.0.5
 
 - After you save a new comment with **Save** or `Ctrl+Enter`, focus returns to QuickView, so the next number shortcut works without clicking the popup first. See [5.3 Keyboard Shortcuts](#53-keyboard-shortcuts).
@@ -789,7 +793,7 @@ Business logic and limitations:
 
 - Parent editing depends on the hierarchy model Jira exposes for the issue.
 - Sprint values can come from Jira Agile fields that vary by company and project.
-- Version chips are most linkable when there is exactly one version.
+- A chip with several versions or sprints links each value to its own filter; the field name (for sprints, the icon) links to issues with any of them.
 - Clicking a value in a picker, or pressing `Enter` on the highlighted one, saves it and closes the picker. In multi-value pickers, `Shift+click` (or `Ctrl`/`⌘+click`) and `Shift+Enter` add or remove a value and keep the picker open; those changes, and values removed with their **×**, save with **Save**, `Ctrl+Enter` or `⌘+Enter`, or when you click elsewhere in QuickView or outside it. `Escape` cancels.
 - Fix Version and Affects Version choices list unreleased versions first, followed by the five most recent released versions.
 - These fields can be moved to other rows in the layout editor if your team wants a different visual priority.
@@ -809,6 +813,7 @@ Business logic and limitations:
 - Environment can be edited only when Jira says it is editable with the `set` operation.
 - Labels can be edited only when Jira allows label updates and label suggestions are supported.
 - Custom fields may show read-only values if their type is unsupported or Jira does not allow editing.
+- Labels and multi-value custom fields link each value to its own filter, and the field name to issues with any listed value.
 
 ### 5.7 Description Block
 
